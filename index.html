@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>(IM)Permanent — Order of Construction</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --text-primary: #f5f3f0;
+      --text-secondary: #a8a39e;
+      --border: rgba(255, 255, 255, 0.16);
+      --glass: rgba(15, 15, 15, 0.65);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --ring: rgba(255, 255, 255, 0.35);
+      --floor-glow: radial-gradient(ellipse at center, rgba(235, 225, 220, 0.34) 0%, rgba(160, 145, 140, 0.12) 45%, rgba(0, 0, 0, 0) 75%);
+    }
+
+    body.light-mode {
+      --bg: #f3f0ec;
+      --text-primary: #141211;
+      --text-secondary: #5c5752;
+      --border: rgba(20, 18, 17, 0.16);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-hover: rgba(20, 18, 17, 0.08);
+      --ring: rgba(20, 18, 17, 0.25);
+      --floor-glow: radial-gradient(ellipse at center, rgba(90, 75, 70, 0.16) 0%, rgba(90, 75, 70, 0.05) 45%, rgba(243, 240, 236, 0) 75%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .hero-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+    }
+
+    #canvasContainer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+    }
+
+    .floor-glow {
+      position: absolute;
+      bottom: 8vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120vw;
+      max-width: 960px;
+      height: 230px;
+      background: var(--floor-glow);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floor-ring {
+      position: absolute;
+      bottom: 13vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110vw;
+      max-width: 820px;
+      height: 115px;
+      border: 1px solid var(--ring);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 22px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .brand-left {
+      pointer-events: auto;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding-top: 8px;
+    }
+
+    .title-center {
+      text-align: center;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .title-center h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(34px, 5vw, 54px);
+      font-weight: 400;
+      line-height: 1.02;
+    }
+
+    .header-right {
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: auto;
+    }
+
+    .theme-btn {
+      background: var(--glass);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .theme-btn:hover { background: var(--glass-hover); }
+
+    .bottom-hud {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .helper-hint {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .actions {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .action-btn {
+      background: var(--glass);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+    }
+
+    .action-btn:hover { background: var(--glass-hover); border-color: var(--text-primary); }
+
+    .details-section {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+    }
+
+    .section-intro {
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 40px;
+    }
+
+    .group-header {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .parts-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .part-pill {
+      background: var(--glass);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .part-pill:hover, .part-pill.selected {
+      background: var(--glass-hover);
+      border-color: var(--text-primary);
+    }
+
+    .part-detail-box {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      padding: 20px 22px;
+      margin-bottom: 44px;
+    }
+
+    .part-detail-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 25px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .part-detail-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .stitches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .stitch-card {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      padding: 16px 18px;
+    }
+
+    .stitch-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .stitch-card p { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+
+    @media (max-width: 640px) {
+      .top-header {
+        grid-template-columns: 1fr auto;
+        row-gap: 14px;
+        padding: 16px 18px;
+      }
+      .title-center {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://jsdelivr.net",
+        "three/addons/": "https://jsdelivr.net"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <section class="hero-stage">
+    <header class="top-header">
+      <div class="brand-left">(IM)Permanent</div>
+      <div class="title-center">
+        <p class="eyebrow">(IM)Permanent, Get Informed</p>
+        <h1>Order of construction</h1>
+      </div>
+      <div class="header-right">
+        <button type="button" class="theme-btn" id="themeToggle">Light mode</button>
+      </div>
+    </header>
+
+    <div id="canvasContainer"></div>
+
+    <div class="floor-glow"></div>
+    <div class="floor-ring"></div>
+
+    <div class="bottom-hud">
+      <p class="helper-hint" id="statusHint">Starting 3D engine...</p>
+      <div class="actions">
+        <button type="button" class="action-btn" id="explodeBtn">Explode</button>
+        <button type="button" class="action-btn" id="reassembleBtn">Reassemble</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="details-section">
+    <p class="section-intro">
+      Watch how the pieces come together, from the first seam to the final trim. Select any garment part below to inspect its placement.
+    </p>
+
+    <div class="group-header">
+      <span>Garment Parts</span>
+      <span>7 Sleeveless Pieces</span>
+    </div>
+
+    <div class="parts-grid" id="partsGrid">
+      <button type="button" class="part-pill" data-part="leftHood">01. Left Hood</button>
+      <button type="button" class="part-pill" data-part="rightHood">02. Right Hood</button>
+      <button type="button" class="part-pill" data-part="zipper">03. Front Zipper</button>
+      <button type="button" class="part-pill" data-part="leftFront">04. Left Front Panel</button>
+      <button type="button" class="part-pill" data-part="rightFront">05. Right Front Panel</button>
+      <button type="button" class="part-pill" data-part="backLeft">06. Back Left Panel</button>
+      <button type="button" class="part-pill" data-part="backRight">07. Back Right Panel</button>
+    </div>
+
+    <div class="part-detail-box">
+      <div class="part-detail-title" id="partTitle">Select a garment part above</div>
+      <p class="part-detail-text" id="partDesc">
+        Tap any of the 7 pattern pieces above to view how it joins into the overall construction.
+      </p>
+    </div>
+
+    <div class="group-header">
+      <span>Stitches</span>
+      <span>Seam &amp; Trim Details</span>
+    </div>
+
+    <div class="stitches-grid">
+      <div class="stitch-card">
+        <h3>Panel Join Lockstitch</h3>
+        <p>Structural lockstitch joining the left and right hood, front panels, and back panels with matched plaid alignment.</p>
+      </div>
+      <div class="stitch-card">
+        <h3>Zipper &amp; Hood Topstitch</h3>
+        <p>Precision exterior topstitching securing the center front zipper placket and reinforcing the hood opening.</p>
+      </div>
+      <div class="stitch-card">
+        <h3>Sleeveless Armhole &amp; Hem</h3>
+        <p>Clean sleeveless armhole binding and bottom hem stitching engineered for uninterrupted drape.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    var themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = function() {
+      document.body.classList.toggle('light-mode');
+      themeToggle.textContent = document.body.classList.contains('light-mode') ? 'Dark mode' : 'Light mode';
+    };
+
+    var partsData = {
+      leftHood: { title: "01. Left Hood", desc: "Contoured left hood panel shaped to join the right hood along the center crown seam and anchor cleanly into the left neckline." },
+      rightHood: { title: "02. Right Hood", desc: "Symmetrical right hood panel joined to the left hood at the center seam and finished along the front opening." },
+      zipper: { title: "03. Front Zipper", desc: "Center front zipper inserted between the left and right front panels, secured with precision topstitching." },
+      leftFront: { title: "04. Left Front Panel", desc: "Sleeveless left front bodice and skirt panel aligned with the center front zipper and left shoulder seam." },
+      rightFront: { title: "05. Right Front Panel", desc: "Sleeveless right front bodice and skirt panel engineered to mirror the plaid check across the center front closure." },
+      backLeft: { title: "06. Back Left Panel", desc: "Back left panel joined along the center back seam, left shoulder, and side drape without sleeves." },
+      backRight: { title: "07. Back Right Panel", desc: "Back right panel completing the sleeveless silhouette, joined to the back left panel and right shoulder." }
+    };
+
+    var partPills = document.querySelectorAll('.part-pill');
+    for (var i = 0; i < partPills.length; i++) {
+      partPills[i].onclick = function() {
+        for (var j = 0; j < partPills.length; j++) partPills[j].classList.remove('selected');
+        this.classList.add('selected');
+        var info = partsData[this.getAttribute('data-part')];
+        document.getElementById('partTitle').textContent = info.title;
+        document.getElementById('partDesc').textContent = info.desc;
+      };
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    const container = document.getElementById('canvasContainer');
+    const statusHint = document.getElementById('statusHint');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.01, 1000);
+    camera.position.set(0, 1.1, 3.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.6;
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.6));
+    const frontLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    frontLight.position.set(2, 4, 4);
+    scene.add(frontLight);
+    const backLight = new THREE.DirectionalLight(0xffe8e0, 1.6);
+    backLight.position.set(-3, 3, -3);
+    scene.add(backLight);
+    const bottomLight = new THREE.DirectionalLight(0xf5ebe6, 1.2);
+    bottomLight.position.set(0, -3, 2);
+    scene.add(bottomLight);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.9, 0);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://gstatic.com');
+
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    let mixer = null;
+    let clips = [];
+    let isExploded = false;
+
+    loader.load(
+      './dress.glb',
+      (gltf) => {
+        const model = gltf.scene;
+
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 2.0 / maxDim;
+        model.scale.multiplyScalar(scale);
+
+        box.setFromObject(model);
+        box.getCenter(center);
+        model.position.sub(center);
+        model.position.y += 0.9;
+
+        scene.add(model);
+
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(model);
+          clips = gltf.animations;
+        }
+        statusHint.textContent = 'Drag to rotate 360° · Pinch or scroll to zoom · Tap garment or use buttons';
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          statusHint.textContent = 'Loading 3D garment: ' + pct + '%';
+        } else {
+          statusHint.textContent = 'Downloading 3D garment...';
+        }
+      },
+      (err) => {
+        statusHint.textContent = 'Error loading dress.glb: ' + err.message;
+      }
+    );
+
+    function playClip(index, reverse = false) {
+      if (!mixer || clips.length === 0) return;
+      mixer.stopAllAction();
+      const clip = clips[Math.min(index, clips.length - 1)];
+      const action = mixer.clipAction(clip);
+      action.setLoop(THREE.LoopOnce);
+      action.clampWhenFinished = true;
+      action.timeScale = reverse ? -1 : 1;
+      if (reverse) action.time = clip.duration;
+      action.play();
+    }
+
+    document.getElementById('explodeBtn').onclick = () => {
+      playClip(0, false);
+      isExploded = true;
+    };
+
+    document.getElementById('reassembleBtn').onclick = () => {
+      if (clips.length > 1) playClip(1, false);
+      else playClip(0, true);
+      isExploded = false;
+    };
+
+    let downX = 0, downY = 0;
+    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.abs(e.clientX - downX) < 6 && Math.abs(e.clientY - downY) < 6) {
+        if (!isExploded) { playClip(0, false); isExploded = true; }
+        else { if (clips.length > 1) playClip(1, false); else playClip(0, true); isExploded = false; }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      if (mixer) mixer.update(delta);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
