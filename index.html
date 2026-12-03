@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>(IM)Permanent — Order of Construction</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script>
+    window.ModelViewerElement = window.ModelViewerElement || {};
+    window.ModelViewerElement.dracoDecoderLocation = 'https://gstatic.com';
+    window.ModelViewerElement.meshoptDecoderLocation = 'https://jsdelivr.net';
+  </script>
+  <script type="module" src="https://googleapis.com"></script>
+  <style>
+    :root {
+      --bg: #050505;
+      --text-primary: #f5f3f0;
+      --text-secondary: #a8a39e;
+      --border: rgba(255, 255, 255, 0.16);
+      --glass: rgba(15, 15, 15, 0.65);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --ring: rgba(255, 255, 255, 0.35);
+      --floor-glow: radial-gradient(ellipse at center, rgba(235, 225, 220, 0.34) 0%, rgba(160, 145, 140, 0.12) 45%, rgba(0, 0, 0, 0) 75%);
+    }
+
+    body.light-mode {
+      --bg: #f3f0ec;
+      --text-primary: #141211;
+      --text-secondary: #5c5752;
+      --border: rgba(20, 18, 17, 0.16);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-hover: rgba(20, 18, 17, 0.08);
+      --ring: rgba(20, 18, 17, 0.25);
+      --floor-glow: radial-gradient(ellipse at center, rgba(90, 75, 70, 0.16) 0%, rgba(90, 75, 70, 0.05) 45%, rgba(243, 240, 236, 0) 75%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .hero-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+    }
+
+    model-viewer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      z-index: 2;
+      --poster-color: transparent;
+      --progress-bar-color: #e8b5b8;
+      --progress-bar-height: 4px;
+    }
+
+    .floor-glow {
+      position: absolute;
+      bottom: 8vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120vw;
+      max-width: 960px;
+      height: 230px;
+      background: var(--floor-glow);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floor-ring {
+      position: absolute;
+      bottom: 13vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110vw;
+      max-width: 820px;
+      height: 115px;
+      border: 1px solid var(--ring);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 22px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .brand-left {
+      pointer-events: auto;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding-top: 8px;
+    }
+
+    .title-center {
+      text-align: center;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .title-center h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(34px, 5vw, 54px);
+      font-weight: 400;
+      line-height: 1.02;
+    }
+
+    .header-right {
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: auto;
+    }
+
+    .theme-btn {
+      background: var(--glass);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .theme-btn:hover { background: var(--glass-hover); }
+
+    .bottom-hud {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .helper-hint {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .actions {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .action-btn {
+      background: var(--glass);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+    }
+
+    .action-btn:hover { background: var(--glass-hover); border-color: var(--text-primary); }
+
+    .details-section {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+    }
+
+    .section-intro {
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 40px;
+    }
+
+    .group-header {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .parts-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .part-pill {
+      background: var(--glass);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .part-pill:hover, .part-pill.selected {
+      background: var(--glass-hover);
+      border-color: var(--text-primary);
+    }
+
+    .part-detail-box {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      padding: 20px 22px;
+      margin-bottom: 44px;
+    }
+
+    .part-detail-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 25px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .part-detail-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .stitches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .stitch-card {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      padding: 16px 18px;
+    }
+
+    .stitch-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .stitch-card p { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+
+    @media (max-width: 640px) {
+      .top-header {
+        grid-template-columns: 1fr auto;
+        row-gap: 14px;
+        padding: 16px 18px;
+      }
+      .title-center {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero-stage">
+    <header class="top-header">
+      <div class="brand-left">(IM)Permanent</div>
+      <div class="title-center">
+        <p class="eyebrow">(IM)Permanent, Get Informed</p>
+        <h1>Order of construction</h1>
+      </div>
+      <div class="header-right">
+        <button type="button" class="theme-btn" id="themeToggle">Light mode</button>
+      </div>
+    </header>
+
+    <model-viewer
+      id="garmentViewer"
+      src="dress.glb"
+      alt="3D Garment Construction"
+      camera-controls
+      touch-action="pan-y"
+      shadow-intensity="1.2"
+      exposure="1.5"
+      environment-image="legacy">
+    </model-viewer>
+
+    <div class="floor-glow"></div>
+    <div class="floor-ring"></div>
+
+    <div class="bottom-hud">
+      <p class="helper-hint" id="statusHint">Initializing 3D viewer...</p>
+      <div class="actions">
+        <button type="button" class="action-btn" id="explodeBtn">Explode</button>
+        <button type="button" class="action-btn" id="reassembleBtn">Reassemble</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="details-section">
+    <p class="section-intro">
+      Watch how the pieces come together, from the first seam to the final trim. Select any garment part below to inspect its placement.
+    </p>
+
+    <div class="group-header">
+      <span>Garment Parts</span>
+      <span>7 Sleeveless Pieces</span>
+    </div>
+
+    <div class="parts-grid" id="partsGrid">
+      <button type="button" class="part-pill" data-part="leftHood">01. Left Hood</button>
+      <button type="button" class="part-pill" data-part="rightHood">02. Right Hood</button>
+      <button type="button" class="part-pill" data-part="zipper">03. Front Zipper</button>
+      <button type="button" class="part-pill" data-part="leftFront">04. Left Front Panel</button>
+      <button type="button" class="part-pill" data-part="rightFront">05. Right Front Panel</button>
+      <button type="button" class="part-pill" data-part="backLeft">06. Back Left Panel</button>
+      <button type="button" class="part-pill" data-part="backRight">07. Back Right Panel</button>
+    </div>
+
+    <div class="part-detail-box">
+      <div class="part-detail-title" id="partTitle">Select a garment part above</div>
+      <p class="part-detail-text" id="partDesc">
+        Tap any of the 7 pattern pieces above to view how it joins into the overall construction.
+      </p>
+    </div>
+
+    <div class="group-header">
+      <span>Stitches</span>
+      <span>Seam &amp; Trim Details</span>
+    </div>
+
+    <div class="stitches-grid">
+      <div class="stitch-card">
+        <h3>Panel Join Lockstitch</h3>
+        <p>Structural lockstitch joining the left and right hood, front panels, and back panels with matched plaid alignment.</p>
+      </div>
+      <div class="stitch-card">
+        <h3>Zipper &amp; Hood Topstitch</h3>
+        <p>Precision exterior topstitching securing the center front zipper placket and reinforcing the hood opening.</p>
+      </div>
+      <div class="stitch-card">
+        <h3>Sleeveless Armhole &amp; Hem</h3>
+        <p>Clean sleeveless armhole binding and bottom hem stitching engineered for uninterrupted drape.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    var themeToggle = document.getElementById('themeToggle');
+    themeToggle.onclick = function() {
+      document.body.classList.toggle('light-mode');
+      themeToggle.textContent = document.body.classList.contains('light-mode') ? 'Dark mode' : 'Light mode';
+    };
+
+    var partsData = {
+      leftHood: { title: "01. Left Hood", desc: "Contoured left hood panel shaped to join the right hood along the center crown seam and anchor cleanly into the left neckline." },
+      rightHood: { title: "02. Right Hood", desc: "Symmetrical right hood panel joined to the left hood at the center seam and finished along the front opening." },
+      zipper: { title: "03. Front Zipper", desc: "Center front zipper inserted between the left and right front panels, secured with precision topstitching." },
+      leftFront: { title: "04. Left Front Panel", desc: "Sleeveless left front bodice and skirt panel aligned with the center front zipper and left shoulder seam." },
+      rightFront: { title: "05. Right Front Panel", desc: "Sleeveless right front bodice and skirt panel engineered to mirror the plaid check across the center front closure." },
+      backLeft: { title: "06. Back Left Panel", desc: "Back left panel joined along the center back seam, left shoulder, and side drape without sleeves." },
+      backRight: { title: "07. Back Right Panel", desc: "Back right panel completing the sleeveless silhouette, joined to the back left panel and right shoulder." }
+    };
+
+    var partPills = document.querySelectorAll('.part-pill');
+    for (var i = 0; i < partPills.length; i++) {
+      partPills[i].onclick = function() {
+        for (var j = 0; j < partPills.length; j++) partPills[j].classList.remove('selected');
+        this.classList.add('selected');
+        var info = partsData[this.getAttribute('data-part')];
+        document.getElementById('partTitle').textContent = info.title;
+        document.getElementById('partDesc').textContent = info.desc;
+      };
+    }
+
+    var viewer = document.getElementById('garmentViewer');
+    var statusHint = document.getElementById('statusHint');
+    var isExploded = false;
+
+    fetch('dress.glb', { method: 'HEAD' })
+      .then(function(res) {
+        if (!res.ok) statusHint.textContent = 'Missing dress.glb (HTTP ' + res.status + ') — shrink under 20MB';
+      })
+      .catch(function(err) {
+        statusHint.textContent = 'Connection check: ' + err.message;
+      });
+
+    viewer.addEventListener('progress', function(e) {
+      var pct = Math.round(e.detail.totalProgress * 100);
+      statusHint.textContent = pct < 100 ? ('Downloading 3D model: ' + pct + '%') : 'Rendering 3D garment...';
+    });
+
+    viewer.addEventListener('load', function() {
+      statusHint.textContent = 'Drag to rotate 360° · Pinch or scroll to zoom · Tap garment or use buttons';
+    });
+
+    viewer.addEventListener('error', function(e) {
+      var msg = (e.detail && e.detail.message) ? e.detail.message : 'Could not render dress.glb';
+      statusHint.textContent = '3D Error: ' + msg;
+    });
+
+    function triggerExplode() {
+      var anims = viewer.availableAnimations;
+      if (anims && anims.length > 0) {
+        viewer.animationName = anims[0];
+        viewer.timeScale = 1;
+        viewer.play({ repetitions: 1 });
+      }
+      isExploded = true;
+    }
+
+    function triggerReassemble() {
+      var anims = viewer.availableAnimations;
+      if (anims && anims.length > 1) {
+        viewer.animationName = anims[1];
+        viewer.timeScale = 1;
+        viewer.play({ repetitions: 1 });
+      } else if (anims && anims.length === 1) {
+        viewer.animationName = anims[0];
+        viewer.timeScale = -1;
+        viewer.play({ repetitions: 1 });
+      }
+      isExploded = false;
+    }
+
+    document.getElementById('explodeBtn').onclick = triggerExplode;
+    document.getElementById('reassembleBtn').onclick = triggerReassemble;
+
+    var downX = 0, downY = 0;
+    viewer.addEventListener('pointerdown', function(e) { downX = e.clientX; downY = e.clientY; });
+    viewer.addEventListener('pointerup', function(e) {
+      if (Math.abs(e.clientX - downX) < 6 && Math.abs(e.clientY - downY) < 6) {
+        if (!isExploded) triggerExplode();
+        else triggerReassemble();
+      }
+    });
+  </script>
+</body>
+</html>
